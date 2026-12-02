@@ -1,0 +1,21 @@
+# Python environment and caches
+.venv/
+__pycache__/
+*.pyc
+
+# Secrets: API keys live in .env (see .env.example)
+.env
+
+# Local databases
+*.sqlite3
+
+# Real Course Memo downloaded from the LUMS RO portal (behind login, not public)
+ro_mcp_server/data/*.xlsx
+
+# Old backup copies of files, kept locally only
+old/
+ro_copy_site/ro_copy/data/*.xlsx
+
+# Old local copy of the RO site (replaced by the real portal flow), kept locally only
+ro_copy_site/
+check_flow.png
