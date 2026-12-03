@@ -130,7 +130,7 @@ def okf_index() -> str:
 @mcp.tool()
 def okf_read(concept_id: str) -> str:
     """Read one Student Handbook page. concept_id is the link path from okf_index without '.md',
-    e.g. 'grading/grading-policy'. Answer only from pages you have read, and cite the source shown in the page."""
+    e.g. 'handbook/10-pre-requisites'. Answer only from pages you have read, and cite the source shown in the page."""
     concept_id = concept_id.strip().removesuffix(".md")
     page = (BUNDLE / f"{concept_id}.md").resolve()
 

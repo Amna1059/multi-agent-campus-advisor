@@ -19,3 +19,7 @@ ro_copy_site/ro_copy/data/*.xlsx
 # Old local copy of the RO site (replaced by the real portal flow), kept locally only
 ro_copy_site/
 check_flow.png
+
+# Evaluation run logs (contain Course Memo data) and agent test drafts
+eval/run*.txt
+campus_advisor/workspace/drafts/*.md

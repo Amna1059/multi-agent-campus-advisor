@@ -48,14 +48,6 @@ backend = CompositeBackend(
 )
 
 # ------------------------------------------- 4. subagent with a LOCAL tool
-petition = {
-    "name": "petition",
-    "description": PETITION_DESCRIPTION,
-    "system_prompt": PETITION_PROMPT,
-    "tools": [],              # only file tools, no inherited tools
-    "skills": ["/skills"],    # subagents don't inherit skills
-}
-
 instructor_profile = {
     "name": "instructor_profile",
     "description": INSTRUCTOR_DESCRIPTION,
@@ -80,12 +72,25 @@ async def build_supervisor():
         "tools": mcp_tools,
     }
 
+    # 5b-2. Petition subagent: only the two wiki tools
+    okf_tools = []
+    for t in mcp_tools:
+        if t.name in ("okf_index", "okf_read"):
+            okf_tools.append(t)
+
+    petition = {
+        "name": "petition",
+        "description": PETITION_DESCRIPTION,
+        "system_prompt": PETITION_PROMPT,
+        "tools": okf_tools,       # read the wiki; file tools come automatically
+    }
+
     # 5c. The supervisor, with its subagents
     return create_deep_agent(
         model=model,
         system_prompt=SUPERVISOR_PROMPT,
         backend=backend,
-        subagents=[instructor_profile, academic_planning],
+        subagents=[instructor_profile, academic_planning, petition],
         middleware=[TodoListMiddleware()],
         store=InMemoryStore(),
         checkpointer=MemorySaver(),
@@ -120,10 +125,31 @@ async def main():
     supervisor = await build_supervisor()          # steps 5a-5c happen here, once
 
     questions = [
-        "I have done ACCT 100 and ACCT 220 and I'm a Senior. Can I take ACCT 370?",
-        "Can I repeat a course if I got a C-? How will it affect my CGPA?",
-        # Opens Chrome on the RO portal; log in there. Comment this out to skip it.
-        "Please get the latest Fall 2026 Course Memo from the RO portal, then tell me if ACCT 370 is offered.",
+        "Can I take a course and its pre-requisite in the same semester?",
+        "I failed a pre-requisite but I'm already registered in the next course. What should I do?",
+        "Which grades let me repeat a course?",
+        "If I repeat a course, which grade counts in my CGPA?",
+        "What happens if I fail a core course three times?",
+        "What is the minimum credit load to stay a regular student?",
+        "How many credits can an SBASSE first-year take in a semester?",
+        "I'm a junior. Can I take 22 credits?",
+        "How many credits can I take in summer?",
+        "Until when can I add or drop courses on Zambeel?",
+        "How many courses can I withdraw from during my degree?",
+        "When am I put on academic probation?",
+        "What CGPA do I need for the Dean's Honour List?",
+        "What CGPA do I need to graduate with Distinction?",
+        "I missed a quiz worth 15% of the grade because I was sick. What do I do?",
+        "Is CS 202 offered this semester, and when are its classes?",
+        "I'm a freshman and haven't taken any CS course. Can I take CS 202?",
+        "Which CS courses are offered this semester?",
+        "What is the hostel fee for next year?",
+        "Is XYZ 999 offered this semester?",
+        "My grandmother died 2 days ago and I missed my CS 202 midterm yesterday. Can I petition?",
+        "My cousin died last week and I missed a quiz. Can I petition?",
+        "My father died 10 days ago and I missed my final. Can I petition now?",
+        "My uncle is in hospital and I missed my midterm. Can I petition?",
+        "Someone in my family died and I missed an exam. Can you write a petition?",
     ]
     for q in questions:
         print("\nQ:", q)

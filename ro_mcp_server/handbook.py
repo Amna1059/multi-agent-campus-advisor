@@ -1,12 +1,3 @@
-"""Student Handbook: download it from its PUBLIC link and check whether it changed.
-
-The handbook is a public PDF on the SBASSE website (no login, unlike the RO portal),
-so this works from any machine, including a server.
-
-The agent does not read the PDF directly: it reads the OKF bundle pages, which were
-written from one version of the PDF. So this module only tells us IF the PDF changed
-(by its fingerprint), so we know the bundle pages may be out of date.
-"""
 import hashlib
 import json
 from datetime import datetime
@@ -31,25 +22,13 @@ def download_handbook():
         raise RuntimeError("The handbook link did not return a PDF")
     return r.content, r.headers.get("Last-Modified", "unknown")
 
-
-def check() -> str:
-    """Compare the online handbook with the version we recorded. Returns one status line."""
-    try:
-        pdf, last_modified = download_handbook()
-    except (requests.RequestException, RuntimeError) as e:
-        return f"CHECK FAILED: {e}"
-    fingerprint = hashlib.sha256(pdf).hexdigest()
-    today = datetime.now().strftime("%d %b %Y, %H:%M")
-
-    if not META_FILE.exists():                      # first run: remember this version
-        META_FILE.parent.mkdir(exist_ok=True)
-        META_FILE.write_text(json.dumps({"sha256": fingerprint, "last_modified": last_modified,
-                                         "recorded": today}, indent=2), encoding="utf-8")
-        return f"BASELINE SAVED: handbook version of {last_modified} recorded on {today}."
-
+def has_change()-> bool:
+    """Ask the server if the handbook changed, WITHOUT downloading the PDF.
+    Returns True if we should download and rebuild."""
+    if not META_FILE.exists():
+        return True
     saved = json.loads(META_FILE.read_text(encoding="utf-8"))
-    if saved["sha256"] == fingerprint:
-        return f"UNCHANGED: the online handbook is the same version ({last_modified}) the pages were written from."
-    return (f"CHANGED: the online handbook was updated ({last_modified}); the handbook pages were written "
-            f"from the version of {saved['last_modified']}, so they may be out of date. "
-            "Tell the student to confirm with the official handbook.")
+    r = requests.head(HANDBOOK_URL, timeout=30, allow_redirects=True)
+    if r.status_code != 200:
+        return True  
+    return online_date != saved["last_modified"]
